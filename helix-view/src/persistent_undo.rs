@@ -315,7 +315,7 @@ fn restore(editor: &mut Editor, doc_id: DocumentId) {
     // `doc.selections()`. That ordering lives in `editor.rs`, upstream of this
     // fork, and nothing enforces it from this side. Renumbering revisions is
     // only safe while nothing outside `History` holds an index into it — once
-    // a view exists, `View::doc_revisions` may already hold one, and restoring
+    // a view exists, a `Jump` in its jumplist may already hold one, and restoring
     // (and trimming) history out from under it would silently corrupt the next
     // `changes_since` call. If a future merge ever moves the dispatch order,
     // this refuses to restore instead of corrupting silently.

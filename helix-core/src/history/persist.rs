@@ -174,10 +174,10 @@ impl History {
         //
         // Renumbering is safe at this exact moment and nowhere else. A revision
         // index is dangerous only while something outside `History` is holding
-        // one — `Document::last_saved_revision` and `View::doc_revisions` — and
-        // at load time neither exists yet: the document was just built, its
-        // last-saved revision is about to be set by the restore hook, and no
-        // view has synced with it. That is why this feature needs no changes to
+        // one — `Document::last_saved_revision` and the revision stored in each
+        // `Jump` — and at load time neither exists yet: the document was just
+        // built, its last-saved revision is about to be set by the restore
+        // hook, and no view has recorded a jump into it. That is why this feature needs no changes to
         // `History` itself.
         trim_to_budget(&mut serialized, max_bytes);
 
