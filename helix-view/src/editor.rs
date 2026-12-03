@@ -1627,7 +1627,9 @@ impl Editor {
             let Some(request) = language_server.will_rename(old_path, &new_path, is_dir) else {
                 continue;
             };
-            let edit = match helix_lsp::block_on(request) {
+            // This blocks the main tokio task, so run it outside the cooperative budget. Once the
+            // budget is spent, the reply and the timeout would both stay pending forever.
+            let edit = match helix_lsp::block_on(tokio::task::unconstrained(request)) {
                 Ok(edit) => edit.unwrap_or_default(),
                 Err(err) => {
                     log::error!("invalid willRename response: {err:?}");
@@ -1676,7 +1678,7 @@ impl Editor {
             let Some(request) = language_server.will_create(&path, is_dir) else {
                 continue;
             };
-            let edit = match helix_lsp::block_on(request) {
+            let edit = match helix_lsp::block_on(tokio::task::unconstrained(request)) {
                 Ok(edit) => edit.unwrap_or_default(),
                 Err(err) => {
                     log::error!("invalid willCreate response: {err:?}");
@@ -1722,7 +1724,7 @@ impl Editor {
             let Some(request) = language_server.will_delete(&path, is_dir) else {
                 continue;
             };
-            let edit = match helix_lsp::block_on(request) {
+            let edit = match helix_lsp::block_on(tokio::task::unconstrained(request)) {
                 Ok(edit) => edit.unwrap_or_default(),
                 Err(err) => {
                     log::error!("invalid willDelete response: {err:?}");
